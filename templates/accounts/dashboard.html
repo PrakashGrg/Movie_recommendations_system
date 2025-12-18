@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - MovieRecs{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-left">
+            <i class="fas fa-tachometer-alt dashboard-icon"></i>
+            <h1>Welcome back, {{ user.username }}!</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-card">
+                <i class="fas fa-heart"></i>
+                <span>0 Favorites</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-star"></i>
+                <span>0 Rated</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-list"></i>
+                <span>0 Lists</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="actions-grid">
+            <a href="{% url 'home' %}" class="action-card">
+                <i class="fas fa-search"></i>
+                <span>Browse Movies</span>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-heart"></i>
+                <span>My Favorites</span>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-star"></i>
+                <span>My Ratings</span>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-list"></i>
+                <span>Create List</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity / Recommendations -->
+    <div class="dashboard-section">
+        <h3>Recommended for you</h3>
+        <div class="empty-state">
+            <i class="fas fa-video"></i>
+            <p>Your personalized recommendations will appear here once you start rating movies!</p>
+            <a href="{% url 'home' %}" class="cta-btn">Start Exploring</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.header-left h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dashboard-icon {
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, #4ecdc4, #44bdad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.header-stats {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    padding: 1rem 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+    text-align: center;
+    min-width: 100px;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+.stat-card i {
+    font-size: 1.5rem;
+    color: #4ecdc4;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card span {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+}
+
+.quick-actions {
+    margin-bottom: 3rem;
+}
+
+.quick-actions h3 {
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    padding: 2rem 1.5rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.action-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(78,205,196,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.action-card:hover::before {
+    left: 100%;
+}
+
+.action-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: #4ecdc4;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.action-card i {
+    font-size: 2.5rem;
+    color: #4ecdc4;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.action-card span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: block;
+}
+
+.dashboard-section {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2.5rem;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.dashboard-section h3 {
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: rgba(255,255,255,0.7);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #4ecdc4;
+    margin-bottom: 1.5rem;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+}
+
+.cta-btn {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    padding: 1rem 2.5rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 25px rgba(255,107,107,0.3);
+}
+
+.cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(255,107,107,0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .header-left h1 {
+        font-size: 2rem;
+    }
+    
+    .header-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .actions-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-container {
+        padding: 1rem;
+    }
+    
+    .dashboard-section {
+        padding: 2rem 1.5rem;
+    }
+}
+</style>
+{% endblock %}

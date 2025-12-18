@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Login - MovieRecs{% endblock %}
+{% block content %}
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center;">
+    <div style="background: rgba(255,255,255,0.1); backdrop-filter: blur(20px); padding: 3rem; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: white;">Login</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <input type="text" name="username" placeholder="Username or Email" required 
+                       style="width: 100%; padding: 1rem; border-radius: 12px; border: none; background: rgba(255,255,255,0.9); font-size: 1rem;">
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <input type="password" name="password" placeholder="Password" required 
+                       style="width: 100%; padding: 1rem; border-radius: 12px; border: none; background: rgba(255,255,255,0.9); font-size: 1rem;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+        <p style="text-align: center; margin-top: 1.5rem; color: rgba(255,255,255,0.8);">
+            Don't have an account? <a href="{% url 'register' %}" style="color: #4ecdc4;">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

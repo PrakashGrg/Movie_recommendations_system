@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP - MovieRecs{% endblock %}
+
+{% block content %}
+<div class="otp-container">
+    <div class="otp-card glass-card">
+        <!-- Animated Header -->
+        <div class="otp-header">
+            <div class="otp-icon">🔐</div>
+            <h1 class="otp-title">Verify Your Email</h1>
+            <p class="otp-subtitle">Enter the 6-digit code sent to <strong>{{ email|default:"your email" }}</strong></p>
+            <div class="otp-info">
+                <span>Check your inbox/spam folder</span>
+                <div class="otp-timer" id="timerContainer">
+                    Resend in <span id="countdown">60</span>s
+                </div>
+            </div>
+        </div>
+
+        <!-- OTP Form -->
+        <form method="post" id="otpForm" class="otp-form">
+            {% csrf_token %}
+            
+            <!-- Single OTP Input (easier for users) -->
+            <div class="otp-input-group">
+                <label>Enter 6-digit OTP</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key input-icon"></i>
+                    <input type="text" name="otp" maxlength="6" 
+                           placeholder="000000" autocomplete="one-time-code"
+                           required autofocus>
+                </div>
+            </div>
+
+            <!-- Errors -->
+            {% if form.errors %}
+                <div class="error-box">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Submit Button -->
+            <button type="submit" class="submit-btn btn-primary" id="verifyBtn">
+                <span class="btn-text">
+                    <i class="fas fa-check-circle"></i> Verify OTP
+                </span>
+                <span class="btn-loading" style="display: none;">
+                    <i class="fas fa-spinner fa-spin"></i> Verifying...
+                </span>
+            </button>
+        </form>
+
+        <!-- Resend & Back Links -->
+        <div class="otp-actions">
+            <a href="#" id="resendOtp" class="resend-link">Didn't get code? Resend OTP</a>
+            <a href="{% url 'register' %}" class="back-link">← Back to Register</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.otp-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, rgba(15,15,35,0.9), rgba(26,13,46,0.9));
+}
+
+.otp-card {
+    max-width: 450px;
+    width: 100%;
+    position: relative;
+    animation: slideUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.otp-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.otp-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #4ecdc4, #44bdad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    animation: pulseGlow 2s infinite;
+}
+
+.otp-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff, #e0e0e0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+}
+
+.otp-subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.1rem;
+    margin: 0 0 1rem 0;
+    font-weight: 400;
+}
+
+.otp-info {
+    background: rgba(78,205,196,0.15);
+    border: 1px solid rgba(78,205,196,0.3);
+    border-radius: 20px;
+    padding: 1rem 1.5rem;
+    backdrop-filter: blur(15px);
+}
+
+.otp-timer {
+    color: #4ecdc4;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+}
+
+.otp-input-group {
+    margin-bottom: 2rem;
+}
+
+.otp-input-group label {
+    display: block;
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1.3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4ecdc4;
+    font-size: 1.2rem;
+    z-index: 2;
+}
+
+.otp-input-group input {
+    width: 100%;
+    padding: 1.5rem 1.5rem 1.5rem 4rem;
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.5rem;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s ease;
+    text-transform: uppercase;
+}
+
+.otp-input-group input:focus {
+    border-color: #4ecdc4;
+    background: rgba(78,205,196,0.18);
+    box-shadow: 0 0 30px rgba(78,205,196,0.4);
+    outline: none;
+    transform: translateY(-3px);
+}
+
+.error-box {
+    background: rgba(255,107,107,0.2);
+    border: 1px solid rgba(255,107,107,0.5);
+    border-radius: 15px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    color: #ff6b6b;
+    font-size: 0.95rem;
+    text-align: center;
+    animation: shake 0.6s ease-in-out;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #4ecdc4, #44bdad);
+    color: #0f0f23;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 15px 40px rgba(78,205,196,0.4);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.submit-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.6s;
+}
+
+.submit-btn:hover::before { left: 100%; }
+.submit-btn:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 25px 60px rgba(78,205,196,0.6);
+}
+
+.otp-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.resend-link {
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+    opacity: 0.5;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.resend-link.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.resend-link:hover {
+    color: #4ecdc4;
+    text-shadow: 0 0 15px rgba(78,205,196,0.5);
+}
+
+.back-link {
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.back-link:hover {
+    color: #ff6b6b;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(78,205,196,0.3)); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(78,205,196,0.6)); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@media (max-width: 480px) {
+    .otp-card { margin: 1rem; }
+    .otp-actions { flex-direction: column; gap: 1rem; text-align: center; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('otpForm');
+    const submitBtn = document.getElementById('verifyBtn');
+    const resendLink = document.getElementById('resendOtp');
+    const input = form.querySelector('input[name="otp"]');
+    let countdown = 60;
+    let timerActive = true;
+
+    // Format OTP input
+    input.addEventListener('input', function(e) {
+        let value = this.value.replace(/\D/g, '').slice(0, 6);
+        this.value = value;
+        
+        // Auto-submit if 6 digits entered
+        if (value.length === 6) {
+            form.submit();
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', function() {
+        submitBtn.disabled = true;
+        submitBtn.querySelector('.btn-text').style.display = 'none';
+        submitBtn.querySelector('.btn-loading').style.display = 'flex';
+        submitBtn.style.cursor = 'not-allowed';
+    });
+
+    // Countdown timer
+    const countdownEl = document.getElementById('countdown');
+    const timerContainer = document.getElementById('timerContainer');
+    
+    const timerInterval = setInterval(() => {
+        if (countdown > 0 && timerActive) {
+            countdown--;
+            countdownEl.textContent = countdown;
+        } else {
+            clearInterval(timerInterval);
+            resendLink.classList.add('active');
+            timerContainer.style.display = 'none';
+        }
+    }, 1000);
+
+    // Resend OTP
+    resendLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Show loading
+        resendLink.textContent = 'Sending...';
+        resendLink.style.opacity = '0.7';
+        
+        // Simulate resend (replace with your AJAX call)
+        setTimeout(() => {
+            alert('✅ New OTP sent to your email!');
+            countdown = 60;
+            timerActive = true;
+            timerContainer.style.display = 'block';
+            resendLink.classList.remove('active');
+            resendLink.textContent = 'Didn\'t get code? Resend OTP';
+            countdownEl.textContent = countdown;
+        }, 1500);
+    });
+
+    // Focus input on page load
+    input.focus();
+});
+</script>
+{% endblock %}

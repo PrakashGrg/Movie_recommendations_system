@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}MovieRecs - Top Recommendations{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Find Your Perfect Movie</h1>
+        <p>Discover amazing movies tailored to your taste. From blockbusters to hidden gems.</p>
+    </div>
+</section>
+
+<!-- Search Bar -->
+<div class="container">
+    <form method="get" action="{% url 'home' %}">
+        <div class="search-bar">
+            <i class="fas fa-search" style="font-size: 1.2rem; color: rgba(255,255,255,0.7);"></i>
+            <input
+                type="text"
+                class="search-input"
+                name="q"
+                id="searchInput"
+                placeholder="Search movies, actors, genres..."
+                value="{{ request.GET.q|default:'' }}"
+            >
+            <button class="btn btn-primary" type="submit">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Categories -->
+    <div id="categories" class="categories">
+        {% with current_genre=request.GET.genre|default:'all' %}
+            <a href="?genre=all{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'all' %}active{% endif %}">All</a>
+
+            <a href="?genre=action{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'action' %}active{% endif %}">
+                <i class="fas fa-fire"></i> Action
+            </a>
+
+            <a href="?genre=sci-fi{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'sci-fi' %}active{% endif %}">
+                <i class="fas fa-rocket"></i> Sci-Fi
+            </a>
+
+            <a href="?genre=drama{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'drama' %}active{% endif %}">
+                <i class="fas fa-film"></i> Drama
+            </a>
+
+            <a href="?genre=crime{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'crime' %}active{% endif %}">
+                <i class="fas fa-gavel"></i> Crime
+            </a>
+
+            <a href="?genre=thriller{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                class="category-btn {% if current_genre == 'thriller' %}active{% endif %}">
+                <i class="fas fa-eye"></i> Thriller
+            </a>
+        {% endwith %}
+    </div>
+</div>
+
+<!-- Movies Grid -->
+<section class="container">
+    <div class="movies-grid"
+            id="moviesGrid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; margin: 3rem 0;">
+        {% for movie in movies %}
+        <div class="movie-card">
+            <div style="position: relative; overflow: hidden; border-radius: 20px;">
+                {% if movie.poster %}
+                    <img src="{{ movie.poster.url }}" alt="{{ movie.title }}"
+                            style="width: 100%; height: 450px; object-fit: cover; transition: transform 0.5s;">
+                {% else %}
+                    <div style="width: 100%; height: 450px; background: linear-gradient(45deg, #1a1a2e, #16213e);
+                                display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-film" style="font-size: 4rem; color: #4ecdc4;"></i>
+                    </div>
+                {% endif %}
+                <div style="position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.8);
+                            color: #ffd700; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold;">
+                    ⭐ {{ movie.avg_rating|floatformat:1 }}/10
+                </div>
+            </div>
+            <div style="padding: 1.5rem;">
+                <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: white;">{{ movie.title }}</h3>
+                <p style="color: #b8b8d1; margin-bottom: 1rem; line-height: 1.6;">
+                    {{ movie.description|truncatewords:20 }}
+                </p>
+                <div style="display: flex; gap: 1rem; font-size: 0.9rem; color: #b8b8d1; margin-bottom: 1.5rem;">
+                    <span><i class="fas fa-clock"></i> {{ movie.runtime }} min</span>
+                    <span><i class="fas fa-calendar"></i> {{ movie.release_year }}</span>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    {% if movie.trailer_url %}
+                    <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-play"></i> Trailer
+                    </a>
+                    {% endif %}
+                    <button class="btn btn-secondary"
+                            onclick="addToWatchlist({{ movie.id }})"
+                            style="padding: 0.7rem;">
+                        <i class="far fa-heart"></i> Watchlist
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #b8b8d1;">
+            <i class="fas fa-search" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+            <h2>No movies found</h2>
+            <p>Try adjusting your search or filters</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+<script>
+function addToWatchlist(movieId) {
+    // replace with real watchlist POST call
+    alert('Added to watchlist! 🎉');
+}
+</script>
